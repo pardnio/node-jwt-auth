@@ -1,7 +1,7 @@
 {
   "name": "@pardnchiu/jwt-auth",
   "version": "0.1.9",
-  "description": "A JWT authentication package providing both Access Token and Refresh Token mechanisms, featuring fingerprint recognition, Redis storage, and automatic refresh functionality.",
+  "description": "A Node.js JWT authentication library for Express with refresh token rotation, device fingerprint binding, and Redis revocation",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "publishConfig": {
@@ -26,9 +26,12 @@
     "lint:fix": "eslint src/**/*.ts --fix"
   },
   "keywords": [
-    "typescript",
     "jwt",
-    "authentication",
+    "jwt-authentication",
+    "express",
+    "refresh-token",
+    "refresh-token-rotation",
+    "redis",
     "邱敬幃",
     "pardnchiu"
   ],
@@ -36,12 +39,12 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/pardnchiu/nodejs-jwt-auth.git"
+    "url": "git+https://github.com/pardnio/node-jwt-auth.git"
   },
   "bugs": {
-    "url": "https://github.com/pardnchiu/nodejs-jwt-auth/issues"
+    "url": "https://github.com/pardnio/node-jwt-auth/issues"
   },
-  "homepage": "https://github.com/pardnchiu/nodejs-jwt-auth#readme",
+  "homepage": "https://node-jwt-auth.pardn.io",
   "dependencies": {
     "@types/jsonwebtoken": "^9.0.9",
     "@types/redis": "^4.0.11",
