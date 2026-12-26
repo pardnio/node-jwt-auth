@@ -3,6 +3,9 @@
 > [!NOTE]
 > この README は [SKILL](https://github.com/agenvoy/skill-readme-generate) によって生成されました。
 
+> [!WARNING]
+> **2026-10-30 にアーカイブしました。** node-jwt-auth の保守は終了しています。最終リリースは `0.1.10` です。`npm install @pardnchiu/jwt-auth` は引き続き利用できますが、新機能、バグ修正、セキュリティ更新は公開されず、issue と pull request も受け付けません。
+
 ***
 
 <p align="center">
