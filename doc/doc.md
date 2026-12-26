@@ -1,6 +1,6 @@
 # node-jwt-auth - Documentation
 
-Last updated: 2026-10-07
+Last updated: 2026-12-26
 
 > Back to [README](../README.md)
 
@@ -52,7 +52,7 @@ openssl ec -in keys/private.pem -pubout -out keys/public.pem
 | `accessTokenExpires` | `number` | Yes | — | Access Token lifetime in seconds; also the revocation blacklist TTL |
 | `refreshTokenExpires` | `number` | Yes | — | Refresh ID lifetime in seconds |
 | `isProd` | `boolean` | Yes | — | `true`: cookie `domain=<domain>`, `SameSite=None`, `Secure`; `false`: `domain=localhost`, `SameSite=Lax` |
-| `domain` | `string` | When `isProd` | — | Production cookie domain |
+| `domain` | `string` | No | — | Cookie domain when `isProd` is `true`; cookies are host-only when omitted |
 | `redis.host` | `string` | Yes | `localhost` | Redis host |
 | `redis.port` | `number` | Yes | `6379` | Redis port |
 | `redis.password` | `string` | No | — | Redis password |
@@ -221,8 +221,8 @@ All methods are static; the constructor is private and the class cannot be insta
 | `init` | `init(config: Config): Promise<void>` | Loads keys, applies cookie name defaults, and connects to Redis; throws on missing keys or connection failure |
 | `close` | `close(): Promise<void>` | Disconnects from Redis |
 | `CreateJWT` | `CreateJWT(req: Request, res: Response, user: AuthData): Promise<TokenResult>` | Signs an Access Token, stores refresh data, and sets both cookies |
-| `VerifyJWT` | `VerifyJWT(req: Request, res: Response): Promise<VerifyResult>` | Verifies the token; on expiry, refreshes and writes back cookies and `X-New-*` headers; throws when not initialized |
-| `RevokeJWT` | `RevokeJWT(req: Request, res: Response, refresh_id?: string): Promise<void>` | Clears cookies, shortens refresh data TTL to 5 seconds, and blacklists the Access Token; Redis errors are logged, not thrown |
+| `VerifyJWT` | `VerifyJWT(req: Request, res: Response): Promise<VerifyResult>` | Verifies the token; on expiry, refreshes and writes back cookies and `X-New-*` headers; throws when not initialized or when the Redis blacklist lookup fails |
+| `RevokeJWT` | `RevokeJWT(req: Request, res: Response, refresh_id?: string): Promise<void>` | Clears cookies, shortens refresh data TTL to 5 seconds, and blacklists the Access Token; returns without doing anything when there is no Refresh ID; Redis errors are logged, not thrown |
 | `GetAuth` | `GetAuth(auth: AuthData \| number)` | Converts a legacy result (`AuthData` or `400`/`401`) into `{ ...data, isAuth, isError, isGuest }` |
 
 ### Reading VerifyResult
@@ -231,8 +231,8 @@ All methods are static; the constructor is private and the class cannot be insta
 |---|---|---|---|---|
 | Valid Access Token | `true` | `false` | `false` | User data |
 | Expired but refreshed | `true` | `false` | `false` | User data |
-| No token, revoked, or user missing | `false` | `false` | `true` | — |
-| Fingerprint mismatch, invalid signature, or refresh data missing | `false` | `true` | `true` | — |
+| No token, revoked, user missing, or refresh data fingerprint mismatch | `false` | `false` | `true` | — |
+| Access Token fingerprint mismatch, invalid signature, or refresh data missing | `false` | `true` | `true` | — |
 
 ### Types
 

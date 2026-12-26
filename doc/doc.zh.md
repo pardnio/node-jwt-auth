@@ -1,6 +1,6 @@
 # node-jwt-auth - 技術文件
 
-最後更新：2026-10-07
+最後更新：2026-12-26
 
 > 返回 [README](./README.zh.md)
 
@@ -52,7 +52,7 @@ openssl ec -in keys/private.pem -pubout -out keys/public.pem
 | `accessTokenExpires` | `number` | 是 | — | Access Token 壽命（秒），同時作為撤銷黑名單 TTL |
 | `refreshTokenExpires` | `number` | 是 | — | Refresh ID 壽命（秒） |
 | `isProd` | `boolean` | 是 | — | `true`：cookie `domain=<domain>`、`SameSite=None`、`Secure`；`false`：`domain=localhost`、`SameSite=Lax` |
-| `domain` | `string` | `isProd` 時 | — | 正式環境 cookie 網域 |
+| `domain` | `string` | 否 | — | `isProd` 為 `true` 時的 cookie 網域；未設定時 cookie 僅限當前主機 |
 | `redis.host` | `string` | 是 | `localhost` | Redis 主機 |
 | `redis.port` | `number` | 是 | `6379` | Redis 連接埠 |
 | `redis.password` | `string` | 否 | — | Redis 密碼 |
@@ -221,8 +221,8 @@ async function callApi(state: { accessToken: string; refreshId: string; deviceId
 | `init` | `init(config: Config): Promise<void>` | 載入金鑰、套用 cookie 名稱預設值並連線 Redis；缺少金鑰或連線失敗時拋出錯誤 |
 | `close` | `close(): Promise<void>` | 中斷 Redis 連線 |
 | `CreateJWT` | `CreateJWT(req: Request, res: Response, user: AuthData): Promise<TokenResult>` | 簽發 Access Token、建立 Refresh 資料並寫入兩個 cookie |
-| `VerifyJWT` | `VerifyJWT(req: Request, res: Response): Promise<VerifyResult>` | 驗證 Token；過期時自動續期並回寫 cookie 與 `X-New-*` header；未初始化時拋出錯誤 |
-| `RevokeJWT` | `RevokeJWT(req: Request, res: Response, refresh_id?: string): Promise<void>` | 清除 cookie、將 Refresh 資料 TTL 縮為 5 秒、Access Token 寫入黑名單；Redis 錯誤僅記錄不拋出 |
+| `VerifyJWT` | `VerifyJWT(req: Request, res: Response): Promise<VerifyResult>` | 驗證 Token；過期時自動續期並回寫 cookie 與 `X-New-*` header；未初始化或 Redis 黑名單查詢失敗時拋出錯誤 |
+| `RevokeJWT` | `RevokeJWT(req: Request, res: Response, refresh_id?: string): Promise<void>` | 清除 cookie、將 Refresh 資料 TTL 縮為 5 秒、Access Token 寫入黑名單；沒有 Refresh ID 時直接返回、不做任何處理；Redis 錯誤僅記錄不拋出 |
 | `GetAuth` | `GetAuth(auth: AuthData \| number)` | 將舊版回傳值（`AuthData` 或 `400`／`401`）轉成 `{ ...data, isAuth, isError, isGuest }` |
 
 ### VerifyResult 判讀
@@ -231,8 +231,8 @@ async function callApi(state: { accessToken: string; refreshId: string; deviceId
 |---|---|---|---|---|
 | Access Token 有效 | `true` | `false` | `false` | 使用者資料 |
 | 過期但成功續期 | `true` | `false` | `false` | 使用者資料 |
-| 無 Token、已撤銷、使用者不存在 | `false` | `false` | `true` | — |
-| 指紋不符、Token 簽章無效、Refresh 資料不存在 | `false` | `true` | `true` | — |
+| 無 Token、已撤銷、使用者不存在、Refresh 資料指紋不符 | `false` | `false` | `true` | — |
+| Access Token 指紋不符、Token 簽章無效、Refresh 資料不存在 | `false` | `true` | `true` | — |
 
 ### 型別
 
